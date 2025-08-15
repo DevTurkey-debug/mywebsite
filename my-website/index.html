@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Games Hub</title>
+  <style>
+    :root{
+      --bg: #0f1220;--card:#161a2e;--muted:#9aa3b2;--accent:#5ad1ff;--accent2:#a78bfa;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:radial-gradient(1200px 800px at 20% -10%,#1b2143 0%,#0f1220 45%),#0f1220;color:#e8ecf3;min-height:100vh;}
+    header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#0f1220 70%,#0f122000);backdrop-filter:saturate(1.2) blur(6px);}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .title{display:flex;gap:12px;align-items:center}
+    .logo{width:40px;height:40px;border-radius:10px;background:conic-gradient(from 0deg,#5ad1ff,#a78bfa,#5ad1ff);filter:saturate(1.2);}
+    h1{font-size:clamp(20px,4vw,28px);margin:0}
+    .subtitle{color:var(--muted);font-size:14px;margin-top:4px}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:18px}
+    .card{border:1px solid #202646;background:linear-gradient(180deg,#191f3a,#151933);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .thumb{height:140px;background:linear-gradient(135deg,rgba(90,209,255,.25),rgba(167,139,250,.15)),
+                    radial-gradient(400px 120px at 70% 0%,rgba(167,139,250,.35),transparent),
+                    radial-gradient(500px 150px at -10% 100%,rgba(90,209,255,.35),transparent);
+          display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;letter-spacing:.5px}
+    .card .body{padding:14px}
+    .card h3{margin:0 0 6px;font-size:18px}
+    .card p{margin:0;color:var(--muted);font-size:14px;min-height:38px}
+    .card button{margin-top:12px;width:100%;padding:10px 14px;border-radius:10px;border:1px solid #2a325a;background:linear-gradient(180deg,#1d2444,#1b2140);color:#e8ecf3;font-weight:600;cursor:pointer}
+    .card button:hover{border-color:#3a4586;box-shadow:0 0 0 3px rgba(90,209,255,.15)}
+    .card a.inline{display:inline-block;margin-top:8px;color:#5ad1ff;text-decoration:none}
+
+    footer{color:var(--muted);text-align:center;padding:40px 0}
+
+    /* Modal/Game stage */
+    .overlay{position:fixed;inset:0;background:rgba(8,10,20,.65);display:none;place-items:center;padding:20px}
+    .overlay.show{display:grid}
+    .stage{width:min(100%,900px);border-radius:16px;border:1px solid #263058;background:linear-gradient(180deg,#141832,#0f132c);box-shadow:0 20px 60px rgba(0,0,0,.6);}
+    .stage-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #202954}
+    .stage-title{display:flex;gap:10px;align-items:center}
+    .pill{font-size:12px;border:1px solid #2f396d;background:#1b2250;padding:4px 8px;border-radius:999px;color:#dbe6ff}
+    .stage-actions{display:flex;gap:8px}
+    .btn{padding:8px 12px;border-radius:8px;border:1px solid #2a325a;background:#161c3b;color:#e8ecf3;cursor:pointer}
+    .btn:hover{border-color:#3a4586}
+    .stage-body{padding:16px}
+    #game-root{min-height:520px;display:grid;place-items:center}
+
+    /* TicTacToe */
+    .ttt{display:grid;grid-template-columns:repeat(3,min(20vw,120px));gap:8px}
+    .ttt .cell{width:min(20vw,120px);height:min(20vw,120px);display:grid;place-items:center;border-radius:12px;border:1px dashed #334;cursor:pointer;background:#12162b}
+    .ttt .cell span{font-size:44px;font-weight:800}
+    .ttt .cell.win{background:rgba(90,209,255,.15)}
+
+    /* Embeds */
+    .embed-frame{width:100%; height:560px; border:0; border-radius:12px; background:#0c1030}
+
+    /* Helper */
+    .hint{color:var(--muted);font-size:13px;margin-top:8px;text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="title">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Games Hub</h1>
+          <div class="subtitle">A simple website with built‑in browser games. Click any card to play!</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid" id="games-grid">
+      <!-- Cards -->
+      <article class="card">
+        <div class="thumb">🐍</div>
+        <div class="body">
+          <h3>Snake</h3>
+          <p>Classic snake on a grid. Eat the pellets, avoid your tail.</p>
+          <button data-game="snake">Play Snake</button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="thumb">⭕❌</div>
+        <div class="body">
+          <h3>Tic‑Tac‑Toe</h3>
+          <p>Play against a simple AI or pass‑and‑play.</p>
+          <button data-game="tictactoe">Play Tic‑Tac‑Toe</button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="thumb">🕊️</div>
+        <div class="body">
+          <h3>Flappy Square</h3>
+          <p>Tap or press space to flap. Don’t hit the pipes!</p>
+          <button data-game="flappy">Play Flappy</button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="thumb">🧱</div>
+        <div class="body">
+          <h3>EagleCraft</h3>
+          <p>Play a browser-based voxel builder. Embed or open in a new tab.</p>
+          <button data-game="eaglecraft">Play (Embed)</button>
+          <a class="inline" href="#" id="eagle-link">Open in new tab</a>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      Built with vanilla HTML/CSS/JS. Add more games by extending <code>startGame()</code>.
+    </footer>
+  </main>
+
+  <!-- Game Overlay -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="stage">
+      <div class="stage-head">
+        <div class="stage-title">
+          <span class="pill" id="game-pill">Game</span>
+          <strong id="game-title">Now Playing</strong>
+        </div>
+        <div class="stage-actions">
+          <button class="btn" id="restart">Restart</button>
+          <button class="btn" id="close">Back to Menu</button>
+        </div>
+      </div>
+      <div class="stage-body">
+        <div id="game-root"></div>
+        <div class="hint" id="game-hint"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const overlay = document.getElementById('overlay');
+    const root = document.getElementById('game-root');
+    const title = document.getElementById('game-title');
+    const pill = document.getElementById('game-pill');
+    const hint = document.getElementById('game-hint');
+    const btnRestart = document.getElementById('restart');
+    const btnClose = document.getElementById('close');
+
+    let currentGame = null; // { id, cleanup, restart }
+
+    document.getElementById('games-grid').addEventListener('click', (e)=>{
+      const btn = e.target.closest('button[data-game]');
+      if(!btn) return;
+      startGame(btn.dataset.game);
+    });
+
+    btnClose.addEventListener('click', closeGame);
+    btnRestart.addEventListener('click', ()=> currentGame?.restart && currentGame.restart());
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeGame(); });
+
+    function closeGame(){
+      if(currentGame?.cleanup) currentGame.cleanup();
+      currentGame = null;
+      overlay.classList.remove('show');
+      root.innerHTML = '';
+    }
+
+    function startGame(id){
+      overlay.classList.add('show');
+      root.innerHTML = '';
+      if(currentGame?.cleanup) currentGame.cleanup();
+
+      if(id==='snake') initSnake();
+      else if(id==='tictactoe') initTTT();
+      else if(id==='flappy') initFlappy();
+      else if(id==='eaglecraft') initEaglecraft();
+    }
+
+    /* ==========================
+       S N A K E
+       ========================== */
+    function initSnake(){
+      title.textContent = 'Snake';
+      pill.textContent = 'Arcade';
+      hint.textContent = 'Use arrow keys or WASD. P to pause.';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 520; canvas.height = 520; canvas.style.maxWidth = '100%';
+      root.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      const size = 20; // cell size
+      const cells = canvas.width/size;
+      let snake = [{x:10,y:10}], dir = {x:1,y:0}, pending=null;
+      let food = spawn();
+      let speed = 120, last = 0, paused = false, rafId;
+
+      function spawn(){
+        let p; do{
+          p = {x: Math.floor(Math.random()*cells), y: Math.floor(Math.random()*cells)};
+        } while(snake.some(s=>s.x===p.x && s.y===p.y));
+        return p;
+      }
+
+      function draw(){
+        ctx.fillStyle = '#0f132c'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        // grid
+        ctx.strokeStyle = 'rgba(255,255,255,.04)';
+        for(let i=0;i<cells;i++){ ctx.beginPath(); ctx.moveTo(i*size,0); ctx.lineTo(i*size,canvas.height); ctx.stroke(); }
+        for(let i=0;i<cells;i++){ ctx.beginPath(); ctx.moveTo(0,i*size); ctx.lineTo(canvas.width,i*size); ctx.stroke(); }
+        // food
+        ctx.fillStyle = '#5ad1ff'; ctx.fillRect(food.x*size, food.y*size, size, size);
+        // snake
+        ctx.fillStyle = '#a78bfa';
+        snake.forEach((s,i)=>{ ctx.fillRect(s.x*size+1, s.y*size+1, size-2, size-2); });
+      }
+
+      function tick(){
+        if(pending){ dir = pending; pending=null; }
+        const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+        // wrap
+        head.x = (head.x + cells) % cells; head.y = (head.y + cells) % cells;
+        if(snake.some(s=> s.x===head.x && s.y===head.y)) return gameOver();
+        snake.unshift(head);
+        if(head.x===food.x && head.y===food.y){ food = spawn(); speed = Math.max(60, speed-2); }
+        else snake.pop();
+      }
+
+      function loop(ts){
+        if(paused){ draw(); rafId = requestAnimationFrame(loop); return; }
+        if(ts-last>speed){ tick(); last=ts; }
+        draw();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function key(e){
+        const k=e.key.toLowerCase();
+        if(k==='p') { paused=!paused; return; }
+        if(['arrowleft','a'].includes(k) && dir.x!==1) pending={x:-1,y:0};
+        if(['arrowright','d'].includes(k) && dir.x!==-1) pending={x:1,y:0};
+        if(['arrowup','w'].includes(k) && dir.y!==1) pending={x:0,y:-1};
+        if(['arrowdown','s'].includes(k) && dir.y!==-1) pending={x:0,y:1};
+      }
+
+      function gameOver(){
+        cancelAnimationFrame(rafId);
+        ctx.fillStyle='rgba(15,19,44,.75)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle='#e8ecf3'; ctx.font='700 28px system-ui';
+        ctx.fillText('Game Over – Press R to restart', 40, canvas.height/2);
+        document.addEventListener('keydown', rOnce);
+      }
+      function rOnce(ev){ if(ev.key.toLowerCase()==='r'){ document.removeEventListener('keydown', rOnce); restart(); } }
+      function restart(){ snake=[{x:10,y:10}]; dir={x:1,y:0}; pending=null; food=spawn(); speed=120; last=0; }
+
+      document.addEventListener('keydown', key);
+      rafId = requestAnimationFrame(loop);
+
+      currentGame = {
+        id:'snake',
+        cleanup(){ cancelAnimationFrame(rafId); document.removeEventListener('keydown', key); },
+        restart(){ restart(); }
+      };
+    }
+
+    /* ==========================
+       T I C  T A C  T O E
+       ========================== */
+    function initTTT(){
+      title.textContent = 'Tic‑Tac‑Toe';
+      pill.textContent = 'Board';
+      hint.textContent = 'Click a square. You are X. Press R to reset.';
+
+      const board = Array(9).fill(null);
+      const wrapper = document.createElement('div');
+      wrapper.className = 'ttt';
+      const status = document.createElement('div');
+      status.className = 'hint';
+      status.style.marginTop = '12px';
+      root.appendChild(wrapper);
+      root.appendChild(status);
+
+      let turn = 'X';
+
+      function render(){
+        wrapper.innerHTML = '';
+        board.forEach((v,i)=>{
+          const cell = document.createElement('div');
+          cell.className='cell';
+          const span = document.createElement('span');
+          span.textContent = v||''; cell.appendChild(span);
+          cell.addEventListener('click', ()=> move(i));
+          wrapper.appendChild(cell);
+        });
+        const w = winner(board);
+        if(w){
+          status.textContent = (w=== 'D'? 'Draw!' : w+' wins! Press R to reset.');
+          Array.from(wrapper.children).forEach((c,idx)=>{ if(w!== 'D' && w.line.includes(idx)) c.classList.add('win'); });
+        } else status.textContent = `${turn}'s turn`;
+      }
+
+      function move(i){
+        const w = winner(board); if(w || board[i]) return;
+        board[i]=turn; turn = (turn==='X'?'O':'X');
+        render();
+        // AI move (very simple): pick best available using priorities
+        if(!winner(board) && turn==='O'){
+          setTimeout(()=>{ aiMove(); render(); }, 180);
+        }
+      }
+
+      function aiMove(){
+        // Win
+        let idx = winSpot('O') ?? blockSpot('X') ?? center() ?? corner() ?? empty();
+        if(idx!=null){ board[idx]='O'; turn='X'; }
+        function winSpot(p){ return triFind(p,p,null); }
+        function blockSpot(p){ return triFind(p,p=== 'X'?'X':'O', null); }
+        function triFind(a,b,c){
+          const lines = LINES.map(l=> l.map(i=>board[i]));
+          for(let li=0;li<LINES.length;li++){
+            const line = lines[li];
+            const perms = [ [a,b,null],[a,null,b],[null,a,b] ];
+            for(const pat of perms){
+              if(equalLoose(line, pat)) return LINES[li][line.findIndex(v=>v===null)];
+            }
+          }
+          return null;
+        }
+        function center(){ return board[4]==null?4:null; }
+        function corner(){ return [0,2,6,8].find(i=>board[i]==null); }
+        function empty(){ return board.findIndex(v=>v==null); }
+        function equalLoose(a,b){ return a.length===b.length && a.every((v,i)=> b[i]===null? v===null : v===b[i]); }
+      }
+
+      const LINES = [ [0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6] ];
+      function winner(b){
+        for(const line of LINES){
+          const [a,b1,c] = line.map(i=>b[i]);
+          if(a && a===b1 && a===c) return Object.assign(String(a), { line });
+        }
+        if(b.every(Boolean)) return 'D';
+        return null;
+      }
+
+      function handleKey(e){ if(e.key.toLowerCase()==='r'){ for(let i=0;i<9;i++) board[i]=null; turn='X'; render(); } }
+      document.addEventListener('keydown', handleKey);
+      render();
+
+      currentGame = {
+        id:'tictactoe',
+        cleanup(){ document.removeEventListener('keydown', handleKey); },
+        restart(){ for(let i=0;i<9;i++) board[i]=null; turn='X'; render(); }
+      };
+    }
+
+    /* ==========================
+       F L A P P Y  S Q U A R E
+       ========================== */
+    function initFlappy(){
+      title.textContent = 'Flappy Square';
+      pill.textContent = 'Arcade';
+      hint.textContent = 'Press Space / Click to flap. R to restart.';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 560; canvas.height = 420; canvas.style.maxWidth = '100%';
+      root.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      let x = 120, y = 200, vy = 0;
+      const g = 0.45, flap = -7.5;
+      let pipes = []; let tick=0; let score=0; let best=0; let playing=false; let rafId;
+
+      function spawn(){
+        const gap = 120; const top = Math.random()* (canvas.height-200) + 40;
+        pipes.push({ x: canvas.width+40, w: 50, top: top, bot: top+gap, passed:false });
+      }
+
+      function reset(){ x=120; y=200; vy=0; pipes=[]; tick=0; score=0; playing=true; }
+
+      function drawBG(){
+        ctx.fillStyle='#0f132c'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        // ground lines
+        ctx.strokeStyle='rgba(255,255,255,.06)';
+        for(let i=0;i<canvas.height;i+=28){ ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(canvas.width,i); ctx.stroke(); }
+      }
+
+      function draw(){
+        drawBG();
+        // pipes
+        ctx.fillStyle='#5ad1ff';
+        pipes.forEach(p=>{
+          ctx.fillRect(p.x, 0, p.w, p.top);
+          ctx.fillRect(p.x, p.bot, p.w, canvas.height-p.bot);
+        });
+        // player
+        ctx.fillStyle='#a78bfa';
+        ctx.fillRect(x-12,y-12,24,24);
+        // score
+        ctx.fillStyle = '#e8ecf3'; ctx.font='700 20px system-ui';
+        ctx.fillText('Score: '+score, 12, 28);
+        ctx.fillText('Best: '+best, 12, 52);
+        if(!playing){ ctx.fillText('Click or press Space to start', 120, 210); }
+      }
+
+      function step(){
+        if(playing){
+          if(tick%100===0) spawn();
+          pipes.forEach(p=> p.x -= 2.5);
+          pipes = pipes.filter(p=> p.x+p.w> -5);
+          vy += g; y += vy;
+          // collisions
+          for(const p of pipes){
+            const inX = x+12>p.x && x-12<p.x+p.w;
+            const hit = inX && (y-12 < p.top || y+12 > p.bot);
+            if(hit || y>canvas.height-4 || y<4){ return gameOver(); }
+            if(!p.passed && p.x+p.w< x-12){ p.passed=true; score++; best=Math.max(best,score); }
+          }
+        }
+        tick++;
+        draw();
+        rafId = requestAnimationFrame(step);
+      }
+
+      function flapOnce(){ if(!playing){ reset(); } vy = flap; }
+      function gameOver(){ playing=false; }
+      function onKey(e){ const k=e.key.toLowerCase(); if(k===' '){ e.preventDefault(); flapOnce(); } if(k==='r'){ reset(); } }
+      function onClick(){ flapOnce(); }
+
+      canvas.addEventListener('mousedown', onClick);
+      document.addEventListener('keydown', onKey);
+      draw(); rafId = requestAnimationFrame(step);
+
+      currentGame = {
+        id:'flappy',
+        cleanup(){ cancelAnimationFrame(rafId); canvas.removeEventListener('mousedown', onClick); document.removeEventListener('keydown', onKey); },
+        restart(){ reset(); }
+      };
+    }
+
+    /* ==========================
+       E A G L E C R A F T  (embed)
+       ========================== */
+    function initEaglecraft(){
+      title.textContent = 'EagleCraft (Embed)';
+      pill.textContent = 'Sandbox';
+      hint.textContent = 'Some hosts block iframes. If it stays blank, use the "Open in new tab" link on the card.';
+
+      // Replace this with a working EagleCraft URL you control or have permission to embed.
+      const url = 'https://eaglercraft.com/mc/1.12.2/';
+      const link = document.getElementById('eagle-link');
+      if(link) link.href = url;
+
+      const iframe = document.createElement('iframe');
+      iframe.src = url;
+      iframe.className = 'embed-frame';
+      iframe.setAttribute('allowfullscreen','');
+      iframe.setAttribute('allow','autoplay; gamepad; cross-origin-isolated');
+      root.appendChild(iframe);
+
+      currentGame = {
+        id:'eaglecraft',
+        cleanup(){ /* no-op */ },
+        restart(){ iframe.src = url; }
+      };
+    }
+  </script>
+</body>
+</html>
